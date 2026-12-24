@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>مجلس — غرف نقاش في الزمن الحقيقي</title>
+  <meta name="description" content="مجلس: تطبيق دردشة عربي في الزمن الحقيقي. غرف، حضور مباشر، وسجل رسائل محفوظ. بلا حسابات وبلا مكتبات خارجية." />
+  <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#12100e" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#composer-input">انتقل إلى مربع الكتابة</a>
+
+  <div class="app" id="app">
+    <!-- Rooms -->
+    <aside class="sidebar" id="sidebar" aria-label="الغرف">
+      <div class="sidebar__top">
+        <div class="brand">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 40 40" role="img" aria-hidden="true">
+              <path d="M20 4c8.8 0 16 6.3 16 14.1 0 7.8-7.2 14.1-16 14.1-1.6 0-3.1-.2-4.6-.6L8 36l1.5-6.2C6.3 27 4 23 4 18.1 4 10.3 11.2 4 20 4Z" fill="currentColor" opacity=".14"/>
+              <path d="M20 5.5c8.1 0 14.5 5.8 14.5 12.6S28.1 30.7 20 30.7c-1.4 0-2.8-.2-4.1-.5l-.6-.1-4.6 2 1.1-4.4-.4-.4C8.9 25.2 7.5 22 7.5 18.1 7.5 11.3 11.9 5.5 20 5.5Z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M14 18.5h12M14 13.5h12M14 23.5h7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <div class="brand__text">
+            <h1 class="brand__name">مجلس</h1>
+            <p class="brand__tagline">غرف نقاش في الزمن الحقيقي</p>
+          </div>
+          <button class="icon-button sidebar__close" id="close-sidebar" type="button" aria-label="إغلاق القائمة">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <button class="identity" id="identity-button" type="button" aria-label="تعديل اسمك">
+          <span class="avatar avatar--lg" id="identity-avatar" aria-hidden="true">؟</span>
+          <span class="identity__text">
+            <span class="identity__name" id="identity-name">ضيف</span>
+            <span class="identity__hint">اسمك على هذا الجهاز · اضغط للتعديل</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="sidebar__section">
+        <div class="section-head">
+          <h2 class="section-head__title">الغرف</h2>
+          <button class="ghost-button" id="new-room-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            غرفة جديدة
+          </button>
+        </div>
+        <nav class="room-list" id="room-list" aria-label="قائمة الغرف"></nav>
+      </div>
+
+      <div class="sidebar__foot">
+        <span class="status" id="connection-status" data-state="connecting">
+          <span class="status__dot" aria-hidden="true"></span>
+          <span class="status__text">جارٍ الاتصال…</span>
+        </span>
+        <span class="sidebar__note">بلا مكتبات خارجية · WebSocket + SQLite</span>
+      </div>
+    </aside>
+
+    <div class="scrim" id="scrim" hidden></div>
+
+    <!-- Chat -->
+    <main class="chat" aria-label="المحادثة">
+      <header class="chat__header">
+        <button class="icon-button chat__menu" id="open-sidebar" type="button" aria-label="عرض الغرف">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <div class="chat__titles">
+          <h2 class="chat__name" id="room-name">الرئيسية</h2>
+          <p class="chat__topic" id="room-topic"></p>
+        </div>
+        <div class="chat__presence" id="presence">
+          <div class="presence-avatars" id="presence-avatars"></div>
+          <span class="presence-label" id="presence-label">لا أحد متصل الآن</span>
+        </div>
+      </header>
+
+      <div class="conn-banner" id="conn-banner" role="status" hidden>
+        <span class="conn-banner__dot" aria-hidden="true"></span>
+        <span id="conn-banner-text">انقطع الاتصال — نحاول من جديد…</span>
+      </div>
+
+      <div class="chat__body">
+        <div class="messages" id="messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <button class="jump-button" id="jump-button" type="button" hidden>رسائل جديدة ↓</button>
+        <div class="typing" id="typing" aria-live="polite"></div>
+      </div>
+
+      <form class="composer" id="composer" autocomplete="off">
+        <label class="sr-only" for="composer-input">اكتب رسالة</label>
+        <textarea
+          id="composer-input"
+          class="composer__input"
+          rows="1"
+          maxlength="2000"
+          placeholder="اكتب رسالة…"
+          enterkeyhint="send"
+        ></textarea>
+        <button class="send-button" id="send-button" type="submit" aria-label="إرسال">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 12H5m0 0 6-6m-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </form>
+    </main>
+  </div>
+
+  <!-- Identity -->
+  <dialog class="sheet" id="identity-dialog" aria-labelledby="identity-title">
+    <form method="dialog" class="sheet__form" id="identity-form">
+      <span class="sheet__mark" aria-hidden="true">مجلس</span>
+      <h2 class="sheet__title" id="identity-title">ما الاسم الذي نناديك به؟</h2>
+      <p class="sheet__text">
+        لا حساب، لا بريد، لا كلمة مرور. اسم فقط، ويُحفظ على هذا الجهاز.
+      </p>
+      <label class="field">
+        <span class="field__label">الاسم</span>
+        <input class="field__input" id="identity-input" name="name" maxlength="40" placeholder="مثال: يوسف" required />
+      </label>
+      <div class="sheet__actions">
+        <button class="primary-button" type="submit">ابدأ الحديث</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- New room -->
+  <dialog class="sheet" id="room-dialog" aria-labelledby="room-title">
+    <form method="dialog" class="sheet__form" id="room-form">
+      <h2 class="sheet__title" id="room-title">غرفة جديدة</h2>
+      <p class="sheet__text">اختر اسماً واضحاً، وسطراً يشرح موضوع الغرفة.</p>
+      <label class="field">
+        <span class="field__label">اسم الغرفة</span>
+        <input class="field__input" id="room-name-input" name="name" maxlength="60" placeholder="مثال: مشروع التخرج" required />
+      </label>
+      <label class="field">
+        <span class="field__label">الموضوع <span class="field__optional">(اختياري)</span></span>
+        <input class="field__input" id="room-topic-input" name="topic" maxlength="120" placeholder="عن ماذا تتحدثون هنا؟" />
+      </label>
+      <p class="field__error" id="room-error" hidden></p>
+      <div class="sheet__actions">
+        <button class="ghost-button" type="button" data-close-dialog>إلغاء</button>
+        <button class="primary-button" type="submit">إنشاء الغرفة</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <template id="room-item-template">
+    <button class="room" type="button">
+      <span class="room__glyph" aria-hidden="true"></span>
+      <span class="room__body">
+        <span class="room__row">
+          <span class="room__name"></span>
+          <span class="room__badge" hidden></span>
+        </span>
+        <span class="room__preview"></span>
+      </span>
+      <span class="room__online" title="المتصلون الآن"></span>
+    </button>
+  </template>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
