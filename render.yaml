@@ -1,0 +1,18 @@
+# Optional: a Render blueprint. You still need your own Render account.
+services:
+  - type: web
+    name: majlis
+    runtime: node
+    plan: free
+    buildCommand: "echo no build step"
+    startCommand: "node --disable-warning=ExperimentalWarning server.js"
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.24.0
+      - key: DATA_FILE
+        value: /var/data/majlis.db
+    disk:
+      name: majlis-data
+      mountPath: /var/data
+      sizeGB: 1

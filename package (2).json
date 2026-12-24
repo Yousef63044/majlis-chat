@@ -1,0 +1,18 @@
+{
+  "name": "majlis-chat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "مجلس — a real-time chat app with rooms, presence and message history. Zero runtime dependencies.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "dev": "node --disable-warning=ExperimentalWarning --watch server.js",
+    "test": "node --disable-warning=ExperimentalWarning --test",
+    "reset": "node --disable-warning=ExperimentalWarning scripts/reset-db.js"
+  },
+  "keywords": ["chat", "websocket", "realtime", "arabic", "rtl", "sqlite", "vanilla-js"],
+  "license": "MIT"
+}
